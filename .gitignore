@@ -1,0 +1,37 @@
+
+# Ignore all Parquet files
+*.parquet
+*.parquet.gzip
+
+# Ignore data folders
+data/
+dataset/
+datasets/
+processed_data/
+training_data/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Log files
+*.log
+
+# Temporary files
+temp/
+tmp/
+
+# IDE settings
+.vscode/
