@@ -9,7 +9,7 @@ from pyspark.sql.types import ArrayType, MapType, StructType
 
 BASE_DIR = r"G:\MLPROJECT\FULLDATATRAINING"
 DEFAULT_SOURCE_PATH = os.path.join(BASE_DIR, "CustomerDataWithBusinessRules")
-DEFAULT_TABLE = "dbo.RecommendedProduct"
+DEFAULT_TABLE = "dbo.RecommendedProd"
 TMP_DIR = os.path.join(BASE_DIR, "tmp")
 JDBC_URL = (
     "jdbc:sqlserver://prodpowerbi;databaseName=RecommendedProduct;"
@@ -166,7 +166,7 @@ def merge_to_sql(spark, data, table_name):
             connection.close()
 
 
-def store_data(spark, source_path, table_name):
+def store_data(spark, source_path, table_name, row_limit=100_000):
     data = spark.read.parquet(source_path)
     missing_keys = set(MERGE_KEY) - set(data.columns)
     if missing_keys:
@@ -175,6 +175,11 @@ def store_data(spark, source_path, table_name):
         )
 
     data = data.dropDuplicates(list(MERGE_KEY))
+    if row_limit < 0:
+        raise ValueError("Row limit must be zero or a positive integer.")
+    if row_limit:
+        data = data.orderBy(*MERGE_KEY).limit(row_limit)
+        print(f"Storing at most {row_limit:,} unique recommendation rows")
     data = make_jdbc_compatible(data)
 
     if table_exists(spark, table_name):
@@ -205,11 +210,17 @@ def main():
     )
     parser.add_argument("--source", default=DEFAULT_SOURCE_PATH)
     parser.add_argument("--table", default=DEFAULT_TABLE)
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=100_000,
+        help="Maximum unique recommendation rows to store; use 0 for all rows.",
+    )
     args = parser.parse_args()
 
     spark = create_spark_session()
     try:
-        store_data(spark, args.source, args.table)
+        store_data(spark, args.source, args.table, args.limit)
     finally:
         spark.stop()
 

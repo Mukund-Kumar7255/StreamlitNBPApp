@@ -161,20 +161,19 @@ def count_customers(index_path: str, mobile_customer_ids: tuple | None) -> int:
     return result[0]
 
 
-def load_customer_ids(
+def load_random_customer_ids(
     index_path: str,
     mobile_customer_ids: tuple | None,
     limit: int,
-    offset: int,
 ) -> tuple:
     with closing(sqlite3.connect(index_path)) as connection:
         join_sql = _add_mobile_filter(connection, mobile_customer_ids)
         rows = connection.execute(
             "SELECT c.customer_id FROM customer_index c"
             f"{join_sql} "
-            "ORDER BY CAST(c.customer_id AS INTEGER), c.customer_id "
-            "LIMIT ? OFFSET ?",
-            (limit, offset),
+            "ORDER BY RANDOM() "
+            "LIMIT ?",
+            (limit,),
         ).fetchall()
     return tuple(row[0] for row in rows)
 
@@ -300,27 +299,26 @@ if customer_count == 0:
         st.warning("No customers match the selected filters.")
     st.stop()
 
-page_count = max(1, (customer_count + PAGE_SIZE - 1) // PAGE_SIZE)
-page = st.sidebar.number_input(
-    "Customer page",
-    min_value=1,
-    max_value=page_count,
-    value=1,
-    step=1,
-)
-page = int(page)
+randomize_requested = st.sidebar.button("Randomize customers", type="primary")
+random_selection_key = (fingerprint, mobile_search, mobile_customer_ids)
 
-start = (page - 1) * PAGE_SIZE
-end = min(start + PAGE_SIZE, customer_count)
-try:
-    selected_ids = load_customer_ids(
-        index_path,
-        mobile_customer_ids,
-        PAGE_SIZE,
-        start,
-    )
-except Exception as exc:
-    st.error(f"Could not load this customer page: {exc}")
+if randomize_requested or st.session_state.get("random_selection_key") != random_selection_key:
+    try:
+        selected_ids = load_random_customer_ids(
+            index_path,
+            mobile_customer_ids,
+            PAGE_SIZE,
+        )
+        st.session_state["random_selected_ids"] = selected_ids
+        st.session_state["random_selection_key"] = random_selection_key
+    except Exception as exc:
+        st.error(f"Could not load random customers: {exc}")
+        st.stop()
+else:
+    selected_ids = st.session_state.get("random_selected_ids", ())
+
+if not selected_ids:
+    st.warning("No random customers could be selected.")
     st.stop()
 
 preferred_columns = (
@@ -329,9 +327,11 @@ preferred_columns = (
     "VerticalsOwned",
     "RecommendedProductId",
     "FinalRank",
-    "FinalScore",
+    "Score",
     "support",
     "confidence",
+    "lift",
+    "FinalScore",
     "ProductsOwned",
 )
 page_data = load_customer_page(str(DATA_PATH), selected_ids, preferred_columns)
@@ -345,10 +345,10 @@ else:
 
 col1, col2, col3 = st.columns(3)
 col1.metric("Matching customers", f"{customer_count:,}")
-col2.metric("Customers on this page", f"{len(selected_ids):,}")
+col2.metric("Random customers", f"{len(selected_ids):,}")
 col3.metric("Recommendation rows", f"{len(page_data):,}")
 
-st.caption(f"Showing customers {start + 1:,}-{end:,} of {customer_count:,}")
+st.caption("Random customer sample; use Randomize customers to load another selection")
 if mobile_search:
     st.caption(f"Mobile search: {mobile_search}")
 
@@ -403,6 +403,6 @@ csv = page_data[visible_columns].to_csv(index=False).encode("utf-8")
 st.download_button(
     "Download displayed customers",
     data=csv,
-    file_name=f"customer_recommendations_page_{page}.csv",
+    file_name="random_customer_recommendations.csv",
     mime="text/csv",
 )

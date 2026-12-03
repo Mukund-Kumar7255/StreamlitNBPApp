@@ -17,7 +17,7 @@ spark.sparkContext.setLogLevel("WARN")
 # ---------------------------------------------------------
 # 2. Parquet Path
 # ---------------------------------------------------------
-parquet_path = r"G:\MLPROJECT\FULLDATATRAINING\FullCustomerDataWithUcp"
+parquet_path = r"G:\MLPROJECT\FULLDATATRAINING\CustomerDataWithBusinessRules"
 
 
 # ---------------------------------------------------------
