@@ -1,37 +1,28 @@
 
-# Ignore all Parquet files
-*.parquet
-*.parquet.gzip
-
-# Ignore data folders
-data/
-dataset/
-datasets/
-processed_data/
-training_data/
-
-# Python cache files
-__pycache__/
-*.py[cod]
-
 # Virtual environments
-.venv/
 venv/
+.venv/
 env/
 
-# Environment variables and secrets
+# Python cache
+__pycache__/
+*.pyc
+
+# Large datasets
+*.csv
+*.parquet
+*.xlsx
+
+# Trained models
+*.pkl
+*.joblib
+*.h5
+*.pth
+
+# Environment and credentials
 .env
-.env.*
-
-# Jupyter Notebook checkpoints
-.ipynb_checkpoints/
-
-# Log files
-*.log
+.streamlit/secrets.toml
 
 # Temporary files
-temp/
-tmp/
-
-# IDE settings
-.vscode/
+*.log
+.ipynb_checkpoints/
