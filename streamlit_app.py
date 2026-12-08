@@ -9,7 +9,7 @@ import streamlit as st
 
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_PATH = BASE_DIR / "CustomerDataWithBusinessRules"
+DATA_PATH = BASE_DIR / "CustomerDataWithBusinessRules_500k"
 INDEX_PATH = BASE_DIR / "tmp" / "streamlit_customer_index.sqlite3"
 PAGE_SIZE = 100
 SQL_SERVER = "prodpowerbi"
