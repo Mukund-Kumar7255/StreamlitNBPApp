@@ -53,11 +53,11 @@ def create_sample(input_path: Path, output_dir: Path, row_limit: int) -> tuple[P
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Stream up to 10,000 rows into a separate Parquet dataset."
+        description="Stream up to 50,000 rows into a separate Parquet dataset."
     )
     parser.add_argument("--input", type=Path, default=DEFAULT_INPUT)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
-    parser.add_argument("--rows", type=int, default=10_000)
+    parser.add_argument("--rows", type=int, default=50_000)
     args = parser.parse_args()
 
     output_file, rows_written = create_sample(
